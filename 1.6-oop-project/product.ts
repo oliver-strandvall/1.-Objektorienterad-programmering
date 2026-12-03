@@ -31,10 +31,6 @@ export default class Product {
         this._available = value;
     }
 
-    // buy(product: Product): void {
-    //     this.available = this.available - 1
-    // }
-
     buy(): boolean {
         if (this._available <= 0) {
             return false;

@@ -5,7 +5,6 @@ import ShoppingCart from "./shopping-cart.ts";
 export default class WebShop {
     private _products: Product[] = [];
     private _members: Members[] = [];
-    private _shoppingCart: ShoppingCart = new ShoppingCart();
 
     constructor(products: Product[], members: Members[]) {
         this._products = products;
@@ -20,10 +19,6 @@ export default class WebShop {
         return this._members;
     }
 
-    get shoppingCart(): ShoppingCart {
-        return this._shoppingCart;
-    }
-
     findProduct(id: number): Product | undefined {
         return this._products.find((product) => product.id === id);
     }
@@ -33,51 +28,71 @@ export default class WebShop {
     }
 
     addToCart(memberId: number, productId: number): void {
-        if(!memberId && !productId) {
-            console.log("Invalid Member or Product Id");
-        } else {
-            const member = this.findMember(memberId);
-            const product = this.findProduct(productId);
-            if(member && product) {
-                // this.shoppingCart.push(product);
-                this._shoppingCart.addProduct(product);
-            } else {
-                console.log("Invalid Member or Product Id");
-            }
+        if(!memberId || !productId) {
+            console.log("Error: Invalid member or product id");
+            console.log("---------------")
+            return;
         }
+        const member = this.findMember(memberId);
+        const product = this.findProduct(productId);
+        if(!member || !product) {
+            console.log("Error: Failed to find member or product");
+            console.log("---------------")
+            return;
+        }
+        member.shoppingCart.addProduct(product);
+        console.log(`${product.name} added to cart`);
+        console.log("---------------")
     }
 
     buyProduct(memberId: number, productId: number): void {
-        if(!memberId && !productId) {
-            console.log("Invalid Member or Product Id");
-        } else {
-            const member = this.findMember(memberId);
-            const product = this.findProduct(productId);
-            if(member && product) {
-                member.buy(product);
-            } else {
-                console.log("Invalid Member or Product Id");
+        if(!memberId || !productId) {
+            console.log("Error: Invalid member or product id");
+            console.log("---------------")
+            return;
+        }
+        const member = this.findMember(memberId);
+        const product = this.findProduct(productId);
+        if(!member || !product) {
+            console.log("Error: Failed to find member or product");
+            console.log("---------------")
+            return;
+        }
+        if(member.shoppingCart.contains(product)) {
+            if(member.buy(product)) {
+                member.shoppingCart.removeProduct(product)
             }
+        } else {
+            console.log(`Error: ${product.name} not in cart`)
+            console.log("---------------")
         }
     }
 
     addProduct(product: Product) : void {
-
+        this._products.push(product);
+        console.log(`Added ${product.name} to products`)
+        console.log("---------------")
     }
 
     addMember(member: Members) : void {
-
+        this._members.push(member);
+        console.log(`Added ${member.name} to members`)
+        console.log("---------------")
     }
 
     showProducts() : void {
+        console.log("All Products:")
         this.products.forEach(product => {
-            console.log(product);
+            console.log(`${product.id}, ${product.name}, ${product.price}€`);
         });
+        console.log("---------------")
     }
 
     showMembers() : void {
+        console.log("All Members:")
         this.members.forEach(member => {
-            console.log(member);
+            console.log(member.name);
         });
+        console.log("---------------")
     }
 }

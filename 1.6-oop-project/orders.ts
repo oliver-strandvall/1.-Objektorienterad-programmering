@@ -13,7 +13,7 @@ export default class Orders {
 
     showOrders() : void {
         this.orders.forEach(order => {
-            console.log(order);
+            console.log(order.name);
         });
     }
 }
