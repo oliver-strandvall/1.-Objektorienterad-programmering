@@ -1,6 +1,5 @@
 import Product from "./product.ts";
 import Members from "./members.ts";
-import ShoppingCart from "./shopping-cart.ts";
 
 export default class WebShop {
     private _products: Product[] = [];
@@ -27,45 +26,76 @@ export default class WebShop {
         return this._members.find((member) => member.id === id);
     }
 
-    addToCart(memberId: number, productId: number): void {
-        if(!memberId || !productId) {
-            console.log("Error: Invalid member or product id");
-            console.log("---------------")
-            return;
-        }
+    addToCart(memberId: number, productId: number, quantity: number): void {
         const member = this.findMember(memberId);
         const product = this.findProduct(productId);
-        if(!member || !product) {
+
+        if (!member || !product) {
             console.log("Error: Failed to find member or product");
-            console.log("---------------")
+            console.log("---------------");
             return;
         }
-        member.shoppingCart.addProduct(product);
-        console.log(`${product.name} added to cart`);
-        console.log("---------------")
+
+        if (!member.shoppingCart.addProduct(product, quantity)) {
+            console.log("Error: Invalid quantity");
+            console.log("---------------");
+            return;
+        }
+
+        console.log(`Added ${quantity} x ${product.name} to cart`);
+        console.log("---------------");
     }
 
-    buyProduct(memberId: number, productId: number): void {
-        if(!memberId || !productId) {
-            console.log("Error: Invalid member or product id");
-            console.log("---------------")
-            return;
-        }
+    removeFromCart(memberId: number, productId: number, quantity: number): void {
         const member = this.findMember(memberId);
         const product = this.findProduct(productId);
-        if(!member || !product) {
+
+        if (!member || !product) {
             console.log("Error: Failed to find member or product");
-            console.log("---------------")
+            console.log("---------------");
             return;
         }
-        if(member.shoppingCart.contains(product)) {
-            if(member.buy(product)) {
-                member.shoppingCart.removeProduct(product)
-            }
-        } else {
-            console.log(`Error: ${product.name} not in cart`)
-            console.log("---------------")
+
+        if (!member.shoppingCart.removeProduct(product, quantity)) {
+            console.log("Error: Invalid quantity");
+            console.log("---------------");
+            return;
         }
+
+        console.log(`Removed ${quantity} x ${product.name} from cart`);
+        console.log("---------------");
+    }
+
+    checkout(memberId: number): void {
+        const member = this.findMember(memberId);
+
+        if (!member) {
+            console.log("Error: Failed to find member");
+            console.log("---------------");
+            return;
+        }
+
+        const cart = member.shoppingCart;
+        const lines = [...cart.items];
+
+        if (lines.length === 0) {
+            console.log("Error: Cart is empty");
+            console.log("---------------");
+            return;
+        }
+
+        for (const line of lines) {
+            if (line.product.buy(line.quantity)) {
+                member.recordPurchase(line.product, line.quantity);
+                console.log(`Bought ${line.quantity} x ${line.product.name}`);
+                cart.removeProduct(line.product, line.quantity);
+            } else {
+                console.log(
+                    `Error: Not enough stock for ${line.product.name}. Available: ${line.product.available} / ${line.quantity}`
+                );
+            }
+        }
+        console.log("---------------");
     }
 
     addProduct(product: Product) : void {
@@ -83,7 +113,7 @@ export default class WebShop {
     showProducts() : void {
         console.log("All Products:")
         this.products.forEach(product => {
-            console.log(`${product.id}, ${product.name}, ${product.price}€`);
+            console.log(`${product.id}. ${product.name}, ${product.price}€`);
         });
         console.log("---------------")
     }

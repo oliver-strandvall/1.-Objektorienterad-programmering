@@ -27,16 +27,9 @@ export default class Members {
         return this._shoppingCart;
     }
 
-    buy(product: Product): boolean {
-        if (product.buy()) {
-            this._orders.buy(product);
-            return true;
-        } else {
-            console.log("Error: Product is out of stock");
-            console.log("---------------")
-            return false
-        }
-    } 
+    recordPurchase(product: Product, quantity: number): void {
+        this._orders.buy(product, quantity);
+    }
 
     showBoughtProducts() : void {
         this._orders.showOrders();

@@ -31,12 +31,12 @@ export default class Product {
         this._available = value;
     }
 
-    buy(): boolean {
-        if (this._available <= 0) {
-            return false;
-        }
+    buy(quantity: number): boolean {
+    if (!Number.isInteger(quantity) || quantity <= 0 || this._available < quantity) {
+        return false;
+    }
 
-        this.available = this._available - 1;
-        return true;
+    this._available -= quantity;
+    return true;
     }
 }

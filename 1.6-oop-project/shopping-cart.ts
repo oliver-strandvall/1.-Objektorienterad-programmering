@@ -1,58 +1,86 @@
 import Product from "./product.ts";
 
+export type CartLine = {
+    product: Product;
+    quantity: number;
+};
+
 export default class ShoppingCart {
-    private _shoppingCart: Product[] = [];
-    private _totalPrice: number;
+    private _items: CartLine[] = [];
+    private _totalPrice = 0;
 
-    constructor(shoppingCart: Product[] = [], totalPrice: number = 0) {
-        this._shoppingCart = shoppingCart;
-        this._totalPrice = totalPrice;
-    }
-
-    get shoppingCart(): Product[] {
-        return this._shoppingCart;
+    get items(): readonly CartLine[] {
+        return this._items;
     }
 
     get totalPrice(): number {
         return this._totalPrice;
     }
 
-    addProduct(product: Product) {
-        this.shoppingCart.push(product);
-        this.calculateTotal();
-    }
+    addProduct(product: Product, quantity: number): boolean {
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+            return false;
+        }
 
-    removeProduct(product: Product): boolean {
-        const index = this._shoppingCart.indexOf(product);
-        if (index === -1) return false;
+        const existingLine = this._items.find(
+            line => line.product.id === product.id
+        );
 
-        this._shoppingCart.splice(index, 1);
+        if (existingLine) {
+            existingLine.quantity += quantity;
+        } else {
+            this._items.push({ product, quantity });
+        }
+
         this.calculateTotal();
         return true;
     }
 
-    showProducts() {
-        console.log("Shopping Cart:")
-        this.shoppingCart.forEach(item => {
-            console.log(item.name);
-        });
-        console.log("---------------")
+    removeProduct(product: Product, quantity: number): boolean {
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+            return false;
+        }
+
+        const index = this._items.findIndex(
+            line => line.product.id === product.id
+        );
+
+        if (index === -1) {
+            return false;
+        }
+
+        const line = this._items[index];
+        if (!line) {
+            return false;
+        }
+
+        if (quantity >= line.quantity) {
+            this._items.splice(index, 1);
+        } else {
+            line.quantity -= quantity;
+        }
+
+        this.calculateTotal();
+        return true;
     }
 
-    contains(product: Product): boolean {
-        this.shoppingCart.forEach(item => {
-            if(item.id === product.id) {
-                return true;
-            }
-        });
-        return false;
+    showProducts(): void {
+        console.log("Shopping Cart:");
+
+        for (const line of this._items) {
+            console.log(
+                `${line.product.id}. ${line.quantity} x ${line.product.name} — €${line.product.price * line.quantity}`
+            );
+        }
+
+        console.log(`Total: €${this._totalPrice}`);
+        console.log("---------------");
     }
 
-    calculateTotal(): number {
-        this._totalPrice = this._shoppingCart.reduce(
-            (total, product) => total + product.price,
+    private calculateTotal(): void {
+        this._totalPrice = this._items.reduce(
+            (total, line) => total + line.product.price * line.quantity,
             0
         );
-        return this._totalPrice;
     }
 }

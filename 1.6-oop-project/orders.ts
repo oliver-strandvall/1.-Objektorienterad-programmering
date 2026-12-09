@@ -1,19 +1,20 @@
 import type Product from "./product.ts";
 
+type OrderLine = {
+    product: Product;
+    quantity: number;
+};
+
 export default class Orders {
-    private _orders: Product[] = [];
+    private _orders: OrderLine[] = [];
 
-    get orders(): Product[] {
-        return this._orders;
+    buy(product: Product, quantity: number): void {
+        this._orders.push({ product, quantity });
     }
 
-    buy(product: Product) {
-        this.orders.push(product);
-    }
-
-    showOrders() : void {
-        this.orders.forEach(order => {
-            console.log(order.name);
-        });
+    showOrders(): void {
+        for (const order of this._orders) {
+            console.log(`${order.quantity} x ${order.product.name}`);
+        }
     }
 }
