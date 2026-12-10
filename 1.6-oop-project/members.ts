@@ -31,7 +31,7 @@ export default class Members {
         this._orders.buy(product, quantity);
     }
 
-    showBoughtProducts() : void {
-        this._orders.showOrders();
+    showBoughtProducts(): boolean {
+        return this._orders.showOrders();
     }
 }

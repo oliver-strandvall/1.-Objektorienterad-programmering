@@ -12,9 +12,12 @@ export default class Orders {
         this._orders.push({ product, quantity });
     }
 
-    showOrders(): void {
+    showOrders(): boolean {
+        if (this._orders.length === 0) return false;
+
         for (const order of this._orders) {
             console.log(`${order.quantity} x ${order.product.name}`);
         }
+        return true;
     }
 }

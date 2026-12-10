@@ -26,6 +26,19 @@ export default class WebShop {
         return this._members.find((member) => member.id === id);
     }
 
+    searchProduct(id: number) {
+        const product = this._products.find((product) => product.id === id);
+        if(!product) {
+            console.log("Error: Failed to find product");
+            console.log("---------------");
+            return;
+        }
+        
+        console.log(`Results for id ${id}: ${product.name}, stock: ${product.available}, ${product.price}€`);
+        console.log("---------------");
+        return;
+    }
+
     addToCart(memberId: number, productId: number, quantity: number): void {
         const member = this.findMember(memberId);
         const product = this.findProduct(productId);
@@ -99,21 +112,46 @@ export default class WebShop {
     }
 
     addProduct(product: Product) : void {
-        this._products.push(product);
-        console.log(`Added ${product.name} to products`)
-        console.log("---------------")
+        if(product.name.trim().length > 2) {
+            if(!Number.isInteger(product.price) || !Number.isInteger(product.available) || product.price <= 0 || product.available <= 0) {
+                console.log("Error: Invalid price or stock")
+            } else {
+                this._products.push(product);
+                console.log(`Added ${product.name} to products`);
+            }
+        } else {
+            console.log("Error: Invalid name");
+        }
+        console.log("---------------");
     }
 
     addMember(member: Members) : void {
-        this._members.push(member);
-        console.log(`Added ${member.name} to members`)
-        console.log("---------------")
+        if(member.name.trim().length > 2) {
+            this._members.push(member);
+            console.log(`Added ${member.name} to members`);
+        } else {
+            console.log("Error: Invalid name");
+        }
+        console.log("---------------");
+    }
+
+    showOrders(memberId: number): void {
+        const member = this.findMember(memberId);
+
+        if (!member) {
+            console.log("Error: Failed to find member");
+            return;
+        }
+
+        if(!member.showBoughtProducts()) {
+            console.log("Error: No order history");
+        }
     }
 
     showProducts() : void {
         console.log("All Products:")
         this.products.forEach(product => {
-            console.log(`${product.id}. ${product.name}, ${product.price}€`);
+            console.log(`${product.id}. ${product.name}, stock: ${product.available}, ${product.price}€`);
         });
         console.log("---------------")
     }
